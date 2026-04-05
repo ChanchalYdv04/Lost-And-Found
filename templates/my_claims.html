@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Claims - ReFound</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+      .status-pill {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .status-pending { background-color: #fef3c7; color: #92400e; }
+      .status-approved { background-color: #dcfce7; color: #166534; }
+      .status-rejected { background-color: #fee2e2; color: #991b1b; }
+      
+      .claim-table th {
+        background-color: var(--bg-subtle);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        border-top: none;
+      }
+    </style>
+</head>
+<body>
+
+  <!-- Consistent Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/dashboard">
+        <i class="bi bi-search-heart-fill text-accent"></i>
+        <span>__ReFound__</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/report_lost">Report Lost</a></li>
+          <li class="nav-item"><a class="nav-link" href="/report_found">Report Found</a></li>
+          <li class="nav-item"><a class="nav-link" href="/view_items">Browse Items</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/my_claims">My Claims</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small d-none d-md-inline">{{ session['user_name'] }}</span>
+          <a class="btn btn-outline-dark rounded-circle p-2" href="/dashboard" style="width: 40px; height: 40px;">
+            <i class="bi bi-person-circle"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-5 fade-in">
+    <div class="mb-5">
+        <h1 class="display-6 mb-2">My Claims</h1>
+        <p class="text-muted">Track the status of your claims and reports.</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} flash-alert mb-4">
+            <i class="bi bi-{{ 'check-circle-fill' if category == 'success' else 'exclamation-triangle-fill' }}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table claim-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Item ID</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Resolution Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr class="align-middle">
+                        <td class="ps-4 fw-medium text-primary">#{{ claim.item_id }}</td>
+                        <td>
+                            <span class="text-capitalize">{{ claim.item_type }}</span>
+                        </td>
+                        <td>
+                            {% if claim.status == 'approved' %}
+                                <span class="status-pill status-approved">Approved</span>
+                            {% elif claim.status == 'rejected' %}
+                                <span class="status-pill status-rejected">Rejected</span>
+                            {% else %}
+                                <span class="status-pill status-pending">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted pe-4">
+                            {% if claim.status == 'approved' %}
+                                <div class="d-flex align-items-center gap-2 text-success">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    <span>Please collect from <strong>Admin Office, Block A</strong>.</span>
+                                </div>
+                            {% elif claim.status == 'rejected' %}
+                                <div class="d-flex align-items-center gap-2 text-danger">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    <span>Unfortunately, this claim could not be verified.</span>
+                                </div>
+                            {% else %}
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-clock-history"></i>
+                                    <span>Our team is currently reviewing your submission.</span>
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not claims %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted opacity-25"></i>
+                            <p class="text-muted mt-3">You haven't made any claims yet.</p>
+                            <a href="/view_items" class="btn btn-primary mt-2">Browse Items</a>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+</body>
+</html>

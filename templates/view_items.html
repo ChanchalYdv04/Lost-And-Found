@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Items - ReFound</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+      .item-card-img {
+        height: 200px;
+        width: 100%;
+        object-fit: cover;
+        background: var(--bg-subtle);
+      }
+      .item-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 10;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        box-shadow: var(--shadow-sm);
+      }
+    </style>
+</head>
+<body>
+
+  <!-- Consistent Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/dashboard">
+        <i class="bi bi-search-heart-fill text-accent"></i>
+        <span>__ReFound__</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/report_lost">Report Lost</a></li>
+          <li class="nav-item"><a class="nav-link" href="/report_found">Report Found</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/view_items">Browse Items</a></li>
+          <li class="nav-item"><a class="nav-link" href="/my_claims">My Claims</a></li>
+          {% if session.get('is_admin') %}
+          <li class="nav-item"><a class="nav-link text-danger" href="/admin/claims">Admin Panel</a></li>
+          {% endif %}
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small d-none d-md-inline">{{ session['user_name'] }}</span>
+          <a class="btn btn-outline-dark rounded-circle p-2" href="/dashboard" style="width: 40px; height: 40px;">
+            <i class="bi bi-person-circle"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-5 fade-in">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h1 class="display-6 mb-0">Browse Items</h1>
+            <p class="text-muted">Explore items reported in the ReFound community.</p>
+        </div>
+        <div class="d-none d-md-block">
+            <span class="badge bg-subtle text-muted px-3 py-2 border">Real-time Updates</span>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} flash-alert mb-4">
+            <i class="bi bi-{{ 'check-circle-fill' if category == 'success' else 'exclamation-triangle-fill' }}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Found Items Section -->
+    <div class="mb-5">
+        <h3 class="mb-4 d-flex align-items-center gap-2">
+            <i class="bi bi-patch-check-fill text-success"></i>
+            Found Items
+        </h3>
+        <div class="row g-4">
+          {% for item in found_items %}
+          <div class="col-md-6 col-lg-4 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm overflow-hidden position-relative">
+                <span class="item-badge bg-success text-white">Found</span>
+                {% if item.image %}
+                <img src="{{ item.image }}" class="item-card-img" alt="{{ item.title }}">
+                {% else %}
+                <div class="item-card-img d-flex align-items-center justify-content-center bg-light">
+                    <i class="bi bi-image text-muted fs-1"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-2">{{ item.title }}</h5>
+                    <p class="text-muted small mb-3 text-truncate-2">{{ item.description }}</p>
+                    <div class="d-flex align-items-center gap-2 mb-1 small text-muted">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>{{ item.location }}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-3 small text-muted">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Found on {{ item.date_found }}</span>
+                    </div>
+                    
+                    {% if session.get('user_id') %}
+                      {% set claimed = item.claimed_by_user %}
+                      {% if claimed %}
+                        <button class="btn btn-outline-success w-100 disabled" disabled>
+                            <i class="bi bi-check-all"></i>
+                            Claim {{ item.claim_status|capitalize }}
+                        </button>
+                      {% else %}
+                        <form action="/claim_item" method="POST">
+                          <input type="hidden" name="item_id" value="{{ item.id }}">
+                          <input type="hidden" name="item_type" value="found">
+                          <button type="submit" class="btn btn-primary w-100">Claim This Item</button>
+                        </form>
+                      {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+          </div>
+          {% endfor %}
+          {% if not found_items %}
+          <div class="col-12 text-center py-5">
+              <i class="bi bi-box-seam display-1 text-muted opacity-25"></i>
+              <p class="text-muted mt-3">No found items reported yet.</p>
+          </div>
+          {% endif %}
+        </div>
+    </div>
+
+    <hr class="my-5 opacity-10">
+
+    <!-- Lost Items Section -->
+    <div>
+        <h3 class="mb-4 d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-octagon-fill text-danger"></i>
+            Lost Items
+        </h3>
+        <div class="row g-4">
+          {% for item in lost_items %}
+          <div class="col-md-6 col-lg-4 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm overflow-hidden position-relative">
+                <span class="item-badge bg-danger text-white">Lost</span>
+                {% if item.image %}
+                <img src="{{ item.image }}" class="item-card-img" alt="{{ item.title }}">
+                {% else %}
+                <div class="item-card-img d-flex align-items-center justify-content-center bg-light">
+                    <i class="bi bi-image text-muted fs-1"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-2">{{ item.title }}</h5>
+                    <p class="text-muted small mb-3 text-truncate-2">{{ item.description }}</p>
+                    <div class="d-flex align-items-center gap-2 mb-1 small text-muted">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>{{ item.location }}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-3 small text-muted">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Lost on {{ item.date_lost }}</span>
+                    </div>
+                    
+                    {% if session.get('user_id') %}
+                        <a href="/report_found" class="btn btn-outline-primary w-100">
+                            I Found This
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+          </div>
+          {% endfor %}
+          {% if not lost_items %}
+          <div class="col-12 text-center py-5">
+              <i class="bi bi-search display-1 text-muted opacity-25"></i>
+              <p class="text-muted mt-3">No lost items reported yet. Keep an eye out!</p>
+          </div>
+          {% endif %}
+        </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ReFound</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+  <!-- Modern Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/dashboard">
+        <i class="bi bi-search-heart-fill text-accent"></i>
+        <span>__ReFound__</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link {% if request.path=='/dashboard' %}active{% endif %}" href="/dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.path=='/report_lost' %}active{% endif %}" href="/report_lost">Report Lost</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.path=='/report_found' %}active{% endif %}" href="/report_found">Report Found</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.path=='/view_items' %}active{% endif %}" href="/view_items">Browse Items</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.path=='/my_claims' %}active{% endif %}" href="/my_claims">My Claims</a></li>
+          {% if session.get('is_admin') %}
+          <li class="nav-item"><a class="nav-link text-danger" href="/admin/claims">Admin Panel</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small d-none d-md-inline">{{ session['user_name'] }}</span>
+          <button class="btn btn-outline-dark rounded-circle p-2" data-bs-toggle="modal" data-bs-target="#profileModal" style="width: 40px; height: 40px;">
+            <i class="bi bi-person-circle"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Greeting -->
+  <header class="bg-white border-bottom py-5 mb-5">
+    <div class="container fade-in">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-5 mb-2">Welcome back, <span class="text-accent">{{ session['user_name'] }}</span> 🎉</h1>
+                <p class="text-muted lead mb-0">What would you like to do with ReFound today?</p>
+            </div>
+            <div class="col-lg-4 text-end d-none d-lg-block">
+                <div class="glass p-3 rounded-lg d-inline-block text-start">
+                    <div class="small text-muted">Active Sessions</div>
+                    <div class="fw-bold">Secured & Encrypted</div>
+                </div>
+            </div>
+        </div>
+    </div>
+  </header>
+  
+  <div class="container">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} flash-alert mb-4">
+            <i class="bi bi-{{ 'check-circle-fill' if category == 'success' else 'exclamation-triangle-fill' }}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Action Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 d-inline-block mb-3">
+                        <i class="bi bi-question-circle-fill fs-3"></i>
+                    </div>
+                    <h4>Report Lost</h4>
+                    <p class="text-muted small">Let us help you find your missing belongings.</p>
+                    <a href="/report_lost" class="btn btn-primary w-100 mt-2">Report Now</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 d-inline-block mb-3">
+                        <i class="bi bi-plus-circle-fill fs-3"></i>
+                    </div>
+                    <h4>Report Found</h4>
+                    <p class="text-muted small">Notify the owner by reporting an item you found.</p>
+                    <a href="/report_found" class="btn btn-primary w-100 mt-2">Report Now</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="bg-accent bg-opacity-10 text-accent rounded-3 p-3 d-inline-block mb-3">
+                        <i class="bi bi-grid-fill fs-3"></i>
+                    </div>
+                    <h4>Browse All</h4>
+                    <p class="text-muted small">Look through our database of lost and found items.</p>
+                    <a href="/view_items" class="btn btn-primary w-100 mt-2">Browse Catalog</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 d-inline-block mb-3">
+                        <i class="bi bi-collection-fill fs-3"></i>
+                    </div>
+                    <h4>My Claims</h4>
+                    <p class="text-muted small">Check the status of items you have claimed.</p>
+                    <a href="/my_claims" class="btn btn-primary w-100 mt-2">View Claims</a>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- Profile Modals -->
+  <div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-800">Account Settings</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="text-center mb-4">
+            <div class="bg-subtle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-person-fill fs-1"></i>
+            </div>
+            <h5 class="mb-1">{{ session['user_name'] }}</h5>
+            <p class="text-muted small">{{ session['email'] }}</p>
+          </div>
+          
+          <form method="POST" action="/update_profile">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Display Name</label>
+              <input type="text" name="name" class="form-control" value="{{ session['user_name'] }}" required>
+            </div>
+            
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary">Update Profile</button>
+              <button type="button" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#passwordModal" data-bs-dismiss="modal">
+                Change Password
+              </button>
+              <a href="/logout" class="btn btn-link text-danger mt-2">Log out of ReFound</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="passwordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-800">Update Password</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form method="POST" action="/change_password">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Current Password</label>
+              <input type="password" name="current_password" class="form-control" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label small fw-bold">New Security Password</label>
+              <input type="password" name="new_password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Confirm Security Update</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
