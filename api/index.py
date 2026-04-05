@@ -13,9 +13,15 @@ load_dotenv()
 
 
 app = Flask(__name__, template_folder='../templates', static_folder='../static')
-app.secret_key = os.getenv("SECRET_KEY")
-UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER")
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.secret_key = os.getenv("SECRET_KEY", "dev-fallback-secret")
+
+# Vercel deployments may not have local .env values and may use a read-only FS.
+# Use a safe default upload path and avoid crashing if directory creation fails.
+UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER") or "/tmp/uploads"
+try:
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+except Exception as e:
+    print(f"WARNING: Could not create upload folder '{UPLOAD_FOLDER}': {e}")
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
